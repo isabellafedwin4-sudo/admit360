@@ -1,408 +1,542 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>College Admission Management System</title>
-    
-    <!-- Supabase JS Client -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-    <!-- EmailJS SDK Integration -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script type="text/javascript">
-        (function(){
-            emailjs.init("WPSHHd8gunoVs1MIl");
-        })();
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f6f9; padding: 20px; color: #333; }
-        .container { max-width: 1000px; margin: 0 auto; }
-        
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { padding: 12px 24px; border: none; background: #e0e0e0; cursor: pointer; font-weight: bold; border-radius: 6px; font-size: 15px; }
-        .tab-btn.active { background: #007bff; color: white; }
+  <!-- Force Laptop & Mobile Browsers to Bypass Stale Cache -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
 
-        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        h2 { margin-bottom: 20px; color: #222; border-bottom: 2px solid #007bff; padding-bottom: 8px; }
+  <title>Admit360 | VTU Admission & Audit Portal</title>
 
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 6px; font-weight: 600; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        button.submit-btn { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        button.submit-btn:hover { background: #218838; }
-        button:disabled { background-color: #94d3a2; cursor: not-allowed; }
+  <!-- Supabase & Tesseract.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #e0e0e0; padding: 12px; text-align: left; }
-        th { background: #f8f9fa; }
-        .status-Pending { color: #d97706; font-weight: bold; }
-        .status-Approved { color: #16a34a; font-weight: bold; }
-        .status-Rejected { color: #dc2626; font-weight: bold; }
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
 
-        .action-btn { padding: 6px 12px; border: none; border-radius: 4px; color: white; cursor: pointer; font-weight: bold; margin-right: 5px; }
-        .approve-btn { background: #16a34a; }
-        .reject-btn { background: #dc2626; }
-        .doc-link { color: #007bff; text-decoration: none; font-weight: 500; }
-        .doc-link:hover { text-decoration: underline; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
 
-        #alertMessage { margin-top: 15px; padding: 10px; border-radius: 4px; display: none; }
-        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
+    /* Header & Navigation */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      height: 44px;
+      width: 44px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand span { font-size: 0.78rem; color: #cbd5e1; display: block; }
+
+    .nav-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: #fff; color: var(--primary); }
+
+    /* Container */
+    .container { max-width: 1150px; margin: 24px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 1.2rem; color: var(--primary); margin-bottom: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+
+    /* Form Grid (Mobile-First Responsive) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-light); border-color: transparent; }
+
+    /* VTU Document Checklist */
+    .doc-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    .ocr-status {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      display: none;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--primary-light);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--primary); }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+
+    /* Faculty Split-Screen Workspace */
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .app-list { display: flex; flex-direction: column; gap: 10px; max-height: 550px; overflow-y: auto; }
+    .app-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      background: #fff;
+    }
+    .app-item:hover, .app-item.selected { border-color: var(--primary-light); background: #eff6ff; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-Pending { background: #fef3c7; color: #b45309; }
+    .badge-Approved { background: #dcfce7; color: #15803d; }
+    .badge-Correction { background: #fee2e2; color: #b91c1c; }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  </style>
 </head>
 <body>
 
+<header>
+  <div class="brand">
+    <!-- Place logo.png in your project root folder next to index.html -->
+    <img src="./logo.png" alt="College Logo" onerror="this.style.display='none'">
+    <div>
+      <h1>Admit360</h1>
+      <span>VTU Compliance & Student Admission Portal</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('student', this)">Student Portal</button>
+    <button class="tab-btn" onclick="switchTab('faculty', this)">Faculty Admin</button>
+  </div>
+</header>
+
 <div class="container">
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchView('student')">Student Application Form</button>
-        <button class="tab-btn" onclick="switchView('admin')">College Admin Panel</button>
-    </div>
 
-    <!-- STUDENT VIEW -->
-    <div id="studentView" class="card">
-        <h2>Student Admission Form</h2>
-        <form id="admissionForm">
-            <div class="form-group">
-                <label for="fullName">Full Name</label>
-                <input type="text" id="fullName" placeholder="e.g., Jane Doe" required>
-            </div>
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" placeholder="jane@example.com" required>
-            </div>
-            <div class="form-group">
-                <label for="course">Select Course</label>
-                <select id="course" required>
-                    <option value="">-- Choose a Course --</option>
-                    <option value="CSE">Computer Science & Engineering (CSE)</option>
-                    <option value="ECE">Electronics & Comm. Engineering (ECE)</option>
-                    <option value="MEC">Mechanical Engineering (MEC)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="document">Upload Qualification Document</label>
-                <input type="file" id="document" required>
-            </div>
-            <button type="submit" id="submitBtn" class="submit-btn">Submit Application</button>
-        </form>
-        <div id="alertMessage"></div>
-
-        <!-- APPLICATION TRACKING CARD -->
-        <div style="margin-top: 30px; border-top: 2px dashed #e0e0e0; padding-top: 20px;">
-            <h3>Check Application Status</h3>
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <input type="email" id="trackEmail" placeholder="Enter your registered email address">
-                <button onclick="checkStudentStatus()" class="tab-btn active" style="white-space: nowrap;">Track Status</button>
-            </div>
-            
-            <div id="trackingResult" style="margin-top: 15px; display: none; padding: 15px; border-radius: 6px; background: #f8f9fa; border: 1px solid #e0e0e0;"></div>
-        </div>
-    </div>
-
-    <!-- ADMIN VIEW -->
-    <div id="adminView" class="card" style="display: none;">
-        
-        <!-- ADMIN LOGIN FORM -->
-        <div id="adminLoginForm" style="max-width: 400px; margin: 0 auto; padding: 10px 0;">
-            <h2>Admin Login</h2>
-            <div class="form-group" style="margin-top: 15px;">
-                <label for="adminEmail">Email Address</label>
-                <input type="email" id="adminEmail" placeholder="admin@college.edu" required>
-            </div>
-            <div class="form-group">
-                <label for="adminPassword">Password</label>
-                <input type="password" id="adminPassword" placeholder="••••••••" required>
-            </div>
-            <button onclick="handleAdminLogin()" class="submit-btn" style="background: #007bff;">Log In</button>
-            <div id="loginError" style="color: red; margin-top: 10px; display: none;"></div>
+  <!-- STUDENT REGISTRATION SECTION -->
+  <div id="student-section" class="section active">
+    <div class="card">
+      <h2>Student Admission & VTU Document Submission</h2>
+      <form id="admissionForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name (As per 10th Marks Card) *</label>
+            <input type="text" id="student_name" required placeholder="e.g., Isabella F Edwin">
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="email" required placeholder="student@example.com">
+          </div>
+          <div class="form-group">
+            <label>Father's Name *</label>
+            <input type="text" id="father_name" required placeholder="Enter Father's Name">
+          </div>
+          <div class="form-group">
+            <label>Mother's Name *</label>
+            <input type="text" id="mother_name" required placeholder="Enter Mother's Name">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth *</label>
+            <input type="date" id="dob" required>
+          </div>
+          <div class="form-group">
+            <label>Branch / Course *</label>
+            <select id="course_name" required>
+              <option value="CSE">B.E. Computer Science & Engineering (CSE)</option>
+              <option value="DS">B.E. CSE (Data Science)</option>
+              <option value="ISE">B.E. Information Science & Engineering (ISE)</option>
+              <option value="ECE">B.E. Electronics & Communication (ECE)</option>
+              <option value="AIML">B.E. Artificial Intelligence & ML</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>12th / Qualifying Board *</label>
+            <select id="qualifying_board" onchange="toggleMigrationRule()" required>
+              <option value="Karnataka PU Board">Karnataka State PU Board</option>
+              <option value="CBSE">CBSE</option>
+              <option value="ISC">CISCE / ISC</option>
+              <option value="Other State Board">Other State Board (Migration Required)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>10th Marks Card Document URL or Drive Link *</label>
+            <input type="url" id="document_url" required placeholder="https://drive.google.com/...">
+          </div>
         </div>
 
-        <!-- ADMIN DASHBOARD -->
-        <div id="adminContent" style="display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h2 style="border: none; margin: 0;">College Admission Management</h2>
-                <button onclick="handleAdminLogout()" class="action-btn reject-btn">Log Out</button>
-            </div>
-            <hr style="margin-bottom: 20px;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Student Name</th>
-                        <th>Email</th>
-                        <th>Course</th>
-                        <th>Document</th>
-                        <th>Status</th>
-                        <th>Admission ID</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="adminTableBody"></tbody>
-            </table>
+        <!-- Client-Side OCR Verification Box -->
+        <div class="doc-box">
+          <label>Upload 10th Marks Card Image for Instant OCR Pre-Check (Optional)</label>
+          <input type="file" id="ocrFile" accept="image/*" onchange="runOCRCheck(event)" style="margin-top:6px;">
+          <div id="ocrStatus" class="ocr-status"></div>
+          <p id="migrationHint" style="font-size:0.82rem; color:var(--muted); margin-top:8px;">
+            VTU Rule: Migration Certificate is <strong>Not Required</strong> for Karnataka State PU Board students.
+          </p>
         </div>
 
+        <div style="margin-top:18px;">
+          <button type="submit" class="btn" id="submitBtn">Submit VTU Application</button>
+        </div>
+        <div id="formAlert" class="alert"></div>
+      </form>
     </div>
+  </div>
+
+  <!-- FACULTY ADMIN WORKSPACE SECTION -->
+  <div id="faculty-section" class="section">
+    <div class="card">
+      <div class="admin-toolbar">
+        <h2>Faculty Verification & Audit Workspace</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="loadApplications()">Refresh List</button>
+          <button class="btn btn-success" onclick="exportVTUCSV()">Export VTU Master CSV</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <!-- Left Panel: Applications Queue -->
+        <div>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;">Select an application to inspect & audit:</p>
+          <div id="applicationsList" class="app-list">
+            <p style="color:var(--muted); font-size:0.9rem;">Click "Refresh List" to load student records.</p>
+          </div>
+        </div>
+
+        <!-- Right Panel: Inspection & Audit Controls -->
+        <div class="card" style="background:#f8fafc; margin-bottom:0;" id="inspectorPanel">
+          <h3 style="font-size:1.05rem; margin-bottom:10px; color:var(--primary);">Record Inspector</h3>
+          <div id="inspectorContent">
+            <p style="color:var(--muted); font-size:0.9rem;">No student selected yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
-    // 1. SUPABASE CREDENTIALS
-    const SUPABASE_URL = 'https://xdzrrhxvljvvynflrrhz.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_Kl3CKdszTgL7QT4x8MV8eQ_2Z8IUSdP'; 
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // 1. Initialize Supabase Client
+  const SUPABASE_URL = 'https://xdzrrhxvljvvynflrrhz.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_Kl3CKdszTgL7QT4x8MV8eQ_2Z8IUSdP';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // 2. TAB SWITCHING & AUTH CHECK
-    async function switchView(view) {
-        const studentView = document.getElementById('studentView');
-        const adminView = document.getElementById('adminView');
-        const tabBtns = document.querySelectorAll('.tab-btn');
+  let allApplications = [];
+  let selectedApp = null;
 
-        if (view === 'student') {
-            studentView.style.display = 'block';
-            adminView.style.display = 'none';
-            tabBtns[0].classList.add('active');
-            tabBtns[1].classList.remove('active');
-        } else {
-            studentView.style.display = 'none';
-            adminView.style.display = 'block';
-            tabBtns[1].classList.add('active');
-            tabBtns[0].classList.remove('active');
+  // 2. Navigation Switcher
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`${tab}-section`).classList.add('active');
+    btn.classList.add('active');
+    if (tab === 'faculty') loadApplications();
+  }
 
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session) {
-                showAdminDashboard();
-            } else {
-                showAdminLoginForm();
-            }
-        }
+  // 3. Dynamic VTU Migration Rule Check
+  function toggleMigrationRule() {
+    const board = document.getElementById('qualifying_board').value;
+    const hint = document.getElementById('migrationHint');
+    if (board === 'Karnataka PU Board') {
+      hint.innerHTML = 'VTU Rule: Migration Certificate is <strong>Not Required</strong> for Karnataka State PU Board students.';
+    } else {
+      hint.innerHTML = 'VTU Rule: <strong>Migration Certificate is MANDATORY</strong> for ' + board + ' students.';
+    }
+  }
+
+  // 4. Client-Side Tesseract.js OCR Pre-Check
+  async function runOCRCheck(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const statusBox = document.getElementById('ocrStatus');
+    const enteredName = document.getElementById('student_name').value.trim().toLowerCase();
+    statusBox.style.display = 'block';
+    statusBox.textContent = 'Running OCR scan on 10th Marks Card... Please wait.';
+
+    try {
+      const result = await Tesseract.recognize(file, 'eng');
+      const extractedText = result.data.text.toLowerCase();
+      if (enteredName && extractedText.includes(enteredName.split(' ')[0])) {
+        statusBox.style.background = '#dcfce7';
+        statusBox.style.color = '#166534';
+        statusBox.textContent = 'OCR Verified: Student name detected on uploaded marks card.';
+      } else {
+        statusBox.style.background = '#fef3c7';
+        statusBox.style.color = '#92400e';
+        statusBox.textContent = 'OCR Warning: Could not clearly match full name. Ensure high-resolution scan.';
+      }
+    } catch (err) {
+      statusBox.textContent = 'OCR scan skipped: ' + err.message;
+    }
+  }
+
+  // 5. Submit Student Application to Supabase
+  document.getElementById('admissionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const alertBox = document.getElementById('formAlert');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const board = document.getElementById('qualifying_board').value;
+    const migrationStatus = board === 'Karnataka PU Board' ? 'Not Required' : 'Pending Verification';
+    const editToken = 'EDT-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+    const payload = {
+      student_name: document.getElementById('student_name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      father_name: document.getElementById('father_name').value.trim(),
+      mother_name: document.getElementById('mother_name').value.trim(),
+      dob: document.getElementById('dob').value,
+      course_name: document.getElementById('course_name').value,
+      qualifying_board: board,
+      document_url: document.getElementById('document_url').value.trim(),
+      status: 'Pending',
+      status_10th_marks_card: 'Submitted',
+      status_12th_marks_card: 'Submitted',
+      status_migration_certificate: migrationStatus,
+      edit_token: editToken,
+      audit_log: [{ timestamp: new Date().toISOString(), action: 'Submitted by student' }]
+    };
+
+    const { error } = await db.from('applications').insert([payload]);
+
+    alertBox.style.display = 'block';
+    if (error) {
+      alertBox.className = 'alert alert-error';
+      alertBox.textContent = 'Submission failed: ' + error.message;
+    } else {
+      alertBox.className = 'alert alert-success';
+      alertBox.textContent = `Application submitted! Your Correction Token is: ${editToken}`;
+      document.getElementById('admissionForm').reset();
     }
 
-    // 3. ADMIN AUTHENTICATION
-    async function handleAdminLogin() {
-        const email = document.getElementById('adminEmail').value;
-        const password = document.getElementById('adminPassword').value;
-        const loginError = document.getElementById('loginError');
+    btn.disabled = false;
+    btn.textContent = 'Submit VTU Application';
+  });
 
-        loginError.style.display = 'none';
+  // 6. Load Applications for Faculty Admin
+  async function loadApplications() {
+    const listContainer = document.getElementById('applicationsList');
+    listContainer.innerHTML = '<p style="color:var(--muted);">Loading records from Supabase...</p>';
 
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    const { data, error } = await db
+      .from('applications')
+      .select('*')
+      .order('created_at', { ascending: false });
 
-        if (error) {
-            loginError.textContent = error.message;
-            loginError.style.display = 'block';
-        } else {
-            showAdminDashboard();
-        }
+    if (error) {
+      listContainer.innerHTML = `<p style="color:var(--danger);">Error: ${error.message}</p>`;
+      return;
     }
 
-    async function handleAdminLogout() {
-        await supabaseClient.auth.signOut();
-        showAdminLoginForm();
+    allApplications = data || [];
+    if (allApplications.length === 0) {
+      listContainer.innerHTML = '<p style="color:var(--muted);">No applications found.</p>';
+      return;
     }
 
-    function showAdminDashboard() {
-        document.getElementById('adminLoginForm').style.display = 'none';
-        document.getElementById('adminContent').style.display = 'block';
-        renderAdminTable();
+    listContainer.innerHTML = allApplications.map(app => `
+      <div class="app-item ${selectedApp && selectedApp.id === app.id ? 'selected' : ''}" onclick="selectApplication('${app.id}')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>${app.student_name || 'Unnamed'}</strong>
+          <span class="badge badge-${app.status === 'Correction Required' ? 'Correction' : app.status}">${app.status}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+          Branch: ${app.course_name} | Board: ${app.qualifying_board || 'N/A'}<br>
+          Admission ID: <strong>${app.admission_id || 'Pending Approval'}</strong>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 7. Inspect Single Application
+  function selectApplication(id) {
+    selectedApp = allApplications.find(a => a.id === id);
+    if (!selectedApp) return;
+
+    const panel = document.getElementById('inspectorContent');
+    panel.innerHTML = `
+      <p><strong>Name:</strong> ${selectedApp.student_name}</p>
+      <p><strong>Email:</strong> ${selectedApp.email}</p>
+      <p><strong>Parents:</strong> ${selectedApp.father_name || '-'} & ${selectedApp.mother_name || '-'}</p>
+      <p><strong>DOB:</strong> ${selectedApp.dob || '-'} | <strong>Branch:</strong> ${selectedApp.course_name}</p>
+      <p><strong>Board:</strong> ${selectedApp.qualifying_board || '-'}</p>
+      <p><strong>Migration Status:</strong> ${selectedApp.status_migration_certificate || '-'}</p>
+      <p><strong>Admission ID:</strong> ${selectedApp.admission_id || 'Auto-generated upon Approval'}</p>
+      <p style="margin-top:8px;"><a href="${selectedApp.document_url}" target="_blank" style="color:var(--primary-light); font-weight:600;">Open Submitted Document ↗</a></p>
+
+      <div class="form-group" style="margin-top:14px;">
+        <label>Faculty Audit / Correction Note</label>
+        <textarea id="facultyNote" rows="2" placeholder="Enter reason if requesting correction...">${selectedApp.correction_note || ''}</textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn btn-success" onclick="updateApplicationStatus('Approved')">Approve & Generate VTU ID</button>
+        <button class="btn btn-warning" onclick="updateApplicationStatus('Correction Required')">Flag Correction</button>
+      </div>
+    `;
+    loadApplications();
+  }
+
+  // 8. Approve or Flag Correction
+  async function updateApplicationStatus(newStatus) {
+    if (!selectedApp) return;
+    const note = document.getElementById('facultyNote').value.trim();
+    const existingLogs = Array.isArray(selectedApp.audit_log) ? selectedApp.audit_log : [];
+    const updatedLogs = [
+      ...existingLogs,
+      { timestamp: new Date().toISOString(), action: `Status changed to ${newStatus}`, note }
+    ];
+
+    const { error } = await db
+      .from('applications')
+      .update({
+        status: newStatus,
+        correction_note: note,
+        updated_by_admin: true,
+        audit_log: updatedLogs
+      })
+      .eq('id', selectedApp.id);
+
+    if (error) {
+      alert('Update failed: ' + error.message);
+    } else {
+      alert(`Application marked as ${newStatus}!`);
+      await loadApplications();
+      selectApplication(selectedApp.id);
+    }
+  }
+
+  // 9. Export Verified Data to VTU Master CSV
+  function exportVTUCSV() {
+    if (!allApplications.length) {
+      alert('No records loaded to export.');
+      return;
     }
 
-    function showAdminLoginForm() {
-        document.getElementById('adminLoginForm').style.display = 'block';
-        document.getElementById('adminContent').style.display = 'none';
-    }
+    const headers = ['Admission_ID', 'Student_Name', 'Father_Name', 'Mother_Name', 'DOB', 'Email', 'Branch', 'Board', 'Migration_Status', 'Status'];
+    const rows = allApplications.map(a => [
+      a.admission_id || 'PENDING',
+      `"${(a.student_name || '').replace(/"/g, '""')}"`,
+      `"${(a.father_name || '').replace(/"/g, '""')}"`,
+      `"${(a.mother_name || '').replace(/"/g, '""')}"`,
+      a.dob || '',
+      a.email || '',
+      a.course_name || '',
+      `"${(a.qualifying_board || '').replace(/"/g, '""')}"`,
+      a.status_migration_certificate || '',
+      a.status || ''
+    ]);
 
-    // 4. SUBMIT APPLICATION FORM
-    document.getElementById('admissionForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-        const submitBtn = document.getElementById('submitBtn');
-        const alertMsg = document.getElementById('alertMessage');
-        const fileInput = document.getElementById('document').files[0];
-
-        if (!fileInput) return;
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Uploading & Submitting...";
-        alertMsg.style.display = 'none';
-
-        try {
-            const fileExt = fileInput.name.split('.').pop();
-            const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
-            const filePath = `documents/${fileName}`;
-
-            const { error: storageError } = await supabaseClient.storage
-                .from('student-documents')
-                .upload(filePath, fileInput);
-
-            if (storageError) throw storageError;
-
-            const { data: publicUrlData } = supabaseClient.storage
-                .from('student-documents')
-                .getPublicUrl(filePath);
-
-            const { error: dbError } = await supabaseClient
-                .from('applications')
-                .insert([{
-                    student_name: document.getElementById('fullName').value,
-                    email: document.getElementById('email').value,
-                    course_name: document.getElementById('course').value,
-                    document_url: publicUrlData.publicUrl
-                }]);
-
-            if (dbError) throw dbError;
-
-            alertMsg.className = 'alert-success';
-            alertMsg.textContent = 'Application submitted successfully!';
-            alertMsg.style.display = 'block';
-            document.getElementById('admissionForm').reset();
-
-        } catch (error) {
-            alertMsg.className = 'alert-error';
-            alertMsg.textContent = 'Error: ' + error.message;
-            alertMsg.style.display = 'block';
-        } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Submit Application";
-        }
-    });
-
-    // 5. FETCH & RENDER APPLICATIONS
-    async function renderAdminTable() {
-        const tbody = document.getElementById('adminTableBody');
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Loading applications...</td></tr>';
-
-        const { data: applications, error } = await supabaseClient
-            .from('applications')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            tbody.innerHTML = `<tr><td colspan="7" style="color:red; text-align:center;">Error: ${error.message}</td></tr>`;
-            return;
-        }
-
-        if (applications.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No applications found.</td></tr>';
-            return;
-        }
-
-        tbody.innerHTML = '';
-        applications.forEach(app => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${app.student_name}</td>
-                <td>${app.email}</td>
-                <td>${app.course_name}</td>
-                <td><a href="${app.document_url}" target="_blank" class="doc-link">View Document</a></td>
-                <td class="status-${app.status}">${app.status}</td>
-                <td><strong>${app.admission_id ? app.admission_id : 'N/A'}</strong></td>
-                <td>
-                    ${app.status === 'Pending' ? `
-                        <button class="action-btn approve-btn" onclick="processApplication('${app.id}', 'Approved')">Approve</button>
-                        <button class="action-btn reject-btn" onclick="processApplication('${app.id}', 'Rejected')">Reject</button>
-                    ` : 'Processed'}
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    // 6. PROCESS APPLICATION & TRIGGER EMAIL
-    async function processApplication(id, newStatus) {
-        try {
-            // Fetch student details
-            const { data: app, error: fetchError } = await supabaseClient
-                .from('applications')
-                .select('*')
-                .eq('id', id)
-                .single();
-
-            if (fetchError) throw fetchError;
-
-            // Update status in Supabase
-            const { error: updateError } = await supabaseClient
-                .from('applications')
-                .update({ status: newStatus })
-                .eq('id', id);
-
-            if (updateError) throw updateError;
-
-            // Fetch newly generated Admission ID
-            const { data: updatedApp } = await supabaseClient
-                .from('applications')
-                .select('admission_id')
-                .eq('id', id)
-                .single();
-
-            // Send notification via EmailJS if Approved
-            if (newStatus === 'Approved' && updatedApp?.admission_id) {
-                await sendApprovalEmail(app.email, app.student_name, updatedApp.admission_id);
-            } else {
-                console.log(`Application marked as ${newStatus}`);
-            }
-
-            renderAdminTable();
-        } catch (error) {
-            alert('Error updating application: ' + error.message);
-        }
-    }
-
-    // 7. EMAILJS NOTIFICATION FUNCTION
-    async function sendApprovalEmail(email, name, admissionId) {
-        try {
-            await emailjs.send("service_quk0cok", "template_hdbttxx", {
-                to_email: email,
-                to_name: name,
-                admission_id: admissionId
-            });
-            console.log(`Application Approved & notification email sent to ${email}!`);
-        } catch (error) {
-            console.error('Email failed:', error);
-            alert('Application approved, but failed to send email notification.');
-        }
-    }
-
-    // 8. CHECK APPLICATION STATUS
-    async function checkStudentStatus() {
-        const email = document.getElementById('trackEmail').value.trim();
-        const resultDiv = document.getElementById('trackingResult');
-
-        if (!email) {
-            alert('Please enter your email address.');
-            return;
-        }
-
-        resultDiv.style.display = 'block';
-        resultDiv.innerHTML = '<p>Searching...</p>';
-
-        const { data: applications, error } = await supabaseClient
-            .from('applications')
-            .select('student_name, course_name, status, admission_id')
-            .eq('email', email)
-            .order('created_at', { ascending: false });
-
-        if (error || !applications || applications.length === 0) {
-            resultDiv.innerHTML = `<p style="color: #dc2626;">No application found for <strong>${email}</strong>.</p>`;
-            return;
-        }
-
-        const app = applications[0];
-        let statusColor = app.status === 'Approved' ? '#16a34a' : (app.status === 'Rejected' ? '#dc2626' : '#d97706');
-
-        resultDiv.innerHTML = `
-            <h4 style="margin-bottom: 8px;">Application Status for ${app.student_name}</h4>
-            <p><strong>Course:</strong> ${app.course_name}</p>
-            <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: bold;">${app.status}</span></p>
-            ${app.status === 'Approved' ? `
-                <p style="margin-top: 8px; padding: 8px; background: #dcfce7; border: 1px solid #86efac; border-radius: 4px;">
-                    🎉 <strong>Admission ID:</strong> <span style="font-size: 1.1em; font-weight: bold; color: #15803d;">${app.admission_id}</span>
-                </p>
-            ` : ''}
-        `;
-    }
-
-    // Initialize Default View
-    switchView('student');
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `VTU_Master_Sheet_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
 </script>
 
 </body>
